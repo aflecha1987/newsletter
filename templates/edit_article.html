@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Editar Artículo{% endblock %}
+{% block content %}
+<h1>Editar Artículo</h1>
+<div class="card" style="max-width:700px;">
+  <p style="margin-bottom:1rem; font-size:0.85rem; color:#888;">
+    Fuente original: <a href="{{ article.url }}" target="_blank">{{ article.url }}</a>
+  </p>
+  <form action="/article/{{ article.id }}/edit" method="post">
+    <div style="margin-bottom:1rem;">
+      <label style="font-weight:600; display:block; margin-bottom:0.3rem;">Título en español</label>
+      <input type="text" name="title_es" value="{{ article.title_es or article.title }}"
+             style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:5px; font-size:0.9rem;">
+    </div>
+    <div style="margin-bottom:1rem;">
+      <label style="font-weight:600; display:block; margin-bottom:0.3rem;">Resumen en español</label>
+      <textarea name="summary_es" rows="4"
+                style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:5px; font-size:0.9rem;">{{ article.summary_es or article.summary }}</textarea>
+    </div>
+    <div style="margin-bottom:1rem; display:flex; gap:1rem;">
+      <div style="flex:1;">
+        <label style="font-weight:600; display:block; margin-bottom:0.3rem;">Categoría</label>
+        <select name="category" style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:5px;">
+          {% for cat in ['ciencia','tecnología','economía','cultura','curiosidad','medio_ambiente','general'] %}
+            <option value="{{ cat }}" {% if article.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="width:120px;">
+        <label style="font-weight:600; display:block; margin-bottom:0.3rem;">Puntuación</label>
+        <input type="number" name="score" min="1" max="10" value="{{ article.score }}"
+               style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:5px;">
+      </div>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+      <button class="btn btn-approve" type="submit">Guardar cambios</button>
+      <a class="btn btn-discard" href="/review">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

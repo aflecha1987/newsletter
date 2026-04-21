@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Newsletter Semana {{ nl.week_number }}{% endblock %}
+{% block content %}
+<h1>Newsletter — Semana {{ nl.week_number }}/{{ nl.year }}</h1>
+
+<div class="card" style="background:#fff8f0; border-left:4px solid #c0392b; margin-bottom:1.5rem;">
+  <p style="font-weight:600; margin-bottom:0.5rem;">Asunto: {{ nl.subject }}</p>
+  <p style="font-size:0.88rem; color:#444;">{{ nl.intro_es }}</p>
+</div>
+
+<!-- Artículos incluidos -->
+<h2 style="margin-bottom:0.75rem;">Artículos incluidos ({{ articles|length }})</h2>
+{% for a in articles %}
+<div class="card" style="border-left:3px solid #c0392b;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem;">
+    <div style="flex:1;">
+      <div style="display:flex; gap:0.5rem; margin-bottom:0.3rem; flex-wrap:wrap;">
+        <span style="font-weight:700; color:#c0392b;">{{ loop.index }}.</span>
+        <span class="badge badge-{{ a.category }}">{{ a.category }}</span>
+        <span class="score">★ {{ a.score }}</span>
+        <span class="article-meta">{{ a.source }}</span>
+      </div>
+      <h2>{{ a.title_es or a.title }}</h2>
+      <p style="margin-top:0.3rem; font-size:0.85rem; color:#555;">{{ a.summary_es }}</p>
+    </div>
+    {% if swap_pool %}
+    <div style="min-width:220px;">
+      <form action="/newsletter/{{ nl.id }}/swap" method="post">
+        <input type="hidden" name="old_id" value="{{ a.id }}">
+        <select name="new_id" style="width:100%; padding:0.4rem; border:1px solid #ddd; border-radius:4px; font-size:0.8rem; margin-bottom:0.4rem;">
+          {% for s in swap_pool %}
+          <option value="{{ s.id }}">★{{ s.score }} {{ s.title_es[:50] }}…</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-swap" type="submit" style="width:100%;">↔ Intercambiar</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% if not swap_pool %}
+<p style="font-size:0.82rem; color:#aaa; margin-bottom:1rem;">
+  No hay más artículos aprobados disponibles para intercambio esta semana.
+</p>
+{% endif %}
+
+<!-- Acciones -->
+<div class="card" style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center;">
+  {% if nl.status != 'sent' %}
+    <form action="/newsletter/{{ nl.id }}/rerender" method="post">
+      <button class="btn btn-edit" type="submit">↺ Regenerar HTML</button>
+    </form>
+    <form action="/newsletter/{{ nl.id }}/send" method="post" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <input type="text" name="recipients" placeholder="email1@x.com, email2@x.com (vacío = config por defecto)"
+             style="padding:0.45rem 0.7rem; border:1px solid #ddd; border-radius:5px; font-size:0.85rem; min-width:350px;">
+      <button class="btn btn-send" type="submit">✉ Enviar newsletter</button>
+    </form>
+  {% else %}
+    <span style="color:#27ae60; font-weight:600;">✓ Este newsletter ya fue enviado el {{ nl.sent_at[:10] if nl.sent_at else '' }}</span>
+  {% endif %}
+</div>
+
+<!-- Preview HTML -->
+{% if nl.html_content %}
+<details style="margin-top:1.5rem;">
+  <summary style="cursor:pointer; font-weight:600; color:#2980b9;">Ver preview del email HTML</summary>
+  <div style="margin-top:1rem; border:1px solid #ddd; border-radius:8px; overflow:hidden;">
+    <iframe srcdoc="{{ nl.html_content | e }}" style="width:100%; height:600px; border:none;"></iframe>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

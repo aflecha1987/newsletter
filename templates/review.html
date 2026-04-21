@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Revisar Pendientes{% endblock %}
+{% block content %}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+  <h1>Artículos Pendientes ({{ articles|length }})</h1>
+  <form action="/fetch" method="post">
+    <button class="btn btn-fetch" type="submit">⬇ Capturar ahora</button>
+  </form>
+</div>
+
+{% if not articles %}
+  <div class="empty-state">
+    <p>No hay artículos pendientes.</p>
+    <p style="margin-top:0.5rem; font-size:0.85rem;">Usa el botón "Capturar ahora" para obtener noticias o espera a las 08:00.</p>
+  </div>
+{% else %}
+  {% for a in articles %}
+  <div class="card">
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;">
+      <div style="flex:1;">
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.3rem;">
+          <span class="badge badge-{{ a.category }}">{{ a.category }}</span>
+          <span class="score">★ {{ a.score }}/10</span>
+          <span class="article-meta">{{ a.source }} · {{ a.published_at[:10] if a.published_at else '—' }}</span>
+        </div>
+        <h2>
+          {{ a.title_es or a.title }}
+          {% if a.title_es and a.title_es != a.title %}
+            <span style="font-size:0.75rem; color:#aaa; font-weight:400;">({{ a.title }})</span>
+          {% endif %}
+        </h2>
+        <p style="margin-top:0.4rem; font-size:0.88rem; color:#444;">{{ a.summary_es or a.summary }}</p>
+        <a href="{{ a.url }}" target="_blank" style="font-size:0.78rem; color:#2980b9;">Ver fuente original ↗</a>
+      </div>
+    </div>
+    <div class="article-actions">
+      <form action="/article/{{ a.id }}/approve" method="post" style="display:inline;">
+        <button class="btn btn-approve" type="submit">✓ Aprobar</button>
+      </form>
+      <form action="/article/{{ a.id }}/discard" method="post" style="display:inline;">
+        <button class="btn btn-discard" type="submit">✗ Descartar</button>
+      </form>
+      <a class="btn btn-edit" href="/article/{{ a.id }}/edit">✎ Editar</a>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

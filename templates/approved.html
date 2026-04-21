@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Artículos Aprobados{% endblock %}
+{% block content %}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem;">
+  <h1>Aprobados — Semana {{ week }}/{{ year }} ({{ articles|length }} artículos)</h1>
+</div>
+
+{% if articles|length >= 3 %}
+<div class="card" style="background:#fff8f0; border-left:4px solid #c0392b;">
+  <p style="margin-bottom:0.75rem;">
+    <strong>¿Listo para generar el newsletter?</strong>
+    Se seleccionarán automáticamente los mejores artículos según puntuación.
+    Podrás intercambiarlos en el paso siguiente.
+  </p>
+  <form action="/generate" method="post" style="display:inline;">
+    <input type="hidden" name="week" value="{{ week }}">
+    <input type="hidden" name="year" value="{{ year }}">
+    <button class="btn btn-generate" type="submit">🗞 Generar newsletter semanal</button>
+  </form>
+</div>
+{% else %}
+<div class="card" style="background:#f8f8f8; border-left:4px solid #bbb;">
+  <p style="color:#666;">Necesitas al menos <strong>3 artículos aprobados</strong> para generar el newsletter.
+  Tienes {{ articles|length }} actualmente.</p>
+</div>
+{% endif %}
+
+{% if not articles %}
+  <div class="empty-state" style="margin-top:2rem;">
+    <p>No hay artículos aprobados esta semana.</p>
+    <p style="margin-top:0.5rem;"><a href="/review">Ve a revisar los pendientes →</a></p>
+  </div>
+{% else %}
+  <div style="margin-top:1.5rem;">
+    {% for a in articles %}
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.3rem;">
+        <span class="badge badge-{{ a.category }}">{{ a.category }}</span>
+        <span class="score">★ {{ a.score }}/10</span>
+        <span class="article-meta">{{ a.source }}</span>
+      </div>
+      <h2>{{ a.title_es or a.title }}</h2>
+      <p style="margin-top:0.3rem; font-size:0.85rem; color:#555;">{{ a.summary_es or a.summary }}</p>
+      <div class="article-actions">
+        <form action="/article/{{ a.id }}/discard" method="post">
+          <button class="btn btn-discard" type="submit">Quitar de aprobados</button>
+        </form>
+        <a class="btn btn-edit" href="/article/{{ a.id }}/edit">Editar</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
